@@ -10,12 +10,12 @@ plugins {
 
 android {
   namespace = "com.example"
-  compileSdk { version = release(37) { minorApiLevel = 0 } }
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.aistudio.mataanchat.kqmxzv"
     minSdk = 24
-    targetSdk = 37
+    targetSdk = 36
     versionCode = 2
     versionName = "1.1"
     testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
