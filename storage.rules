@@ -1,0 +1,31 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+
+    // Profile avatars: owner writes up to 5 MB image; signed-in users can read
+    match /avatars/{userId}/{fileName} {
+      allow read: if request.auth != null;
+      allow write: if request.auth != null &&
+                      request.auth.uid == userId &&
+                      request.resource != null &&
+                      request.resource.size <= 5 * 1024 * 1024 &&
+                      request.resource.contentType.matches('image/.*');
+      allow delete: if request.auth != null && request.auth.uid == userId;
+    }
+
+    // Chat attachments: participant writes under their own sender folder up to 30 MB
+    match /chats/{chatId}/{senderId}/{fileName} {
+      allow read: if request.auth != null &&
+                     chatId.matches('.*' + request.auth.uid + '.*');
+      allow write: if request.auth != null &&
+                      request.auth.uid == senderId &&
+                      chatId.matches('.*' + request.auth.uid + '.*') &&
+                      request.resource != null &&
+                      request.resource.size <= 30 * 1024 * 1024;
+      allow delete: if request.auth != null && request.auth.uid == senderId;
+    }
+  }
+}

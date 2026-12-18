@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MATAAN CHAT</string>
+    <string name="brand_tagline">Fast, private native messaging</string>
+
+    <!-- Splash & Auth -->
+    <string name="auth_welcome_title">Welcome to MATAAN CHAT</string>
+    <string name="auth_welcome_subtitle">Connect effortlessly across Somali, English, and Arabic with real-time presence and cloud sync.</string>
+    <string name="sign_in_with_google">Continue with Google</string>
+    <string name="signing_in">Signing in…</string>
+    <string name="auth_security_note">Secured with Google Sign-In and Firebase Authentication</string>
+    <string name="auth_error_generic">Sign-in could not be completed. Please try again.</string>
+
+    <!-- Profile Setup & Edit -->
+    <string name="profile_setup_title">Set up your profile</string>
+    <string name="profile_setup_subtitle">Choose how friends find and recognize you on MATAAN CHAT.</string>
+    <string name="edit_profile_title">Edit Profile</string>
+    <string name="label_display_name">Display Name</string>
+    <string name="label_username">Username</string>
+    <string name="hint_username">e.g. amina_mataan</string>
+    <string name="username_rules">3–24 lowercase letters, numbers, or underscores</string>
+    <string name="username_available">Username is available</string>
+    <string name="username_taken">Username is already taken</string>
+    <string name="username_checking">Checking availability…</string>
+    <string name="label_bio">About / Status Bio</string>
+    <string name="hint_bio">Hey there! I am using MATAAN CHAT.</string>
+    <string name="label_mataan_id">Unique MATAAN ID</string>
+    <string name="copied_id">MATAAN ID copied</string>
+    <string name="btn_save_continue">Save &amp; Continue</string>
+    <string name="btn_save_changes">Save Changes</string>
+    <string name="btn_check_username">Check</string>
+    <string name="profile_saved">Profile updated</string>
+
+    <!-- Main Tabs -->
+    <string name="tab_chats">Chats</string>
+    <string name="tab_updates">Updates</string>
+    <string name="tab_communities">Communities</string>
+    <string name="tab_calls">Calls</string>
+
+    <!-- Top Bar & Menu -->
+    <string name="cd_profile_menu">Profile and settings</string>
+    <string name="menu_my_profile">My Profile</string>
+    <string name="menu_settings">Settings</string>
+    <string name="menu_sign_out">Sign Out</string>
+    <string name="cd_back">Back</string>
+
+    <!-- Presence -->
+    <string name="status_online">Online</string>
+    <string name="status_offline">Offline</string>
+    <string name="status_last_seen">Last seen %1$s</string>
+    <string name="status_hidden">Presence hidden</string>
+
+    <!-- Tab Empty & Overview States -->
+    <string name="chats_empty_title">Ready to start messaging</string>
+    <string name="chats_empty_body">Your MATAAN CHAT profile is synced and online. One-to-one real-time messaging arrives in the next build phase.</string>
+    <string name="chats_bubble_preview_in">Salaam! Ready for MATAAN CHAT?</string>
+    <string name="chats_bubble_preview_out">Yes! Native Compose &amp; Firestore synced.</string>
+
+    <string name="updates_title">Status &amp; Updates</string>
+    <string name="updates_empty_body">Share photo, video, and text status updates with 24-hour expiration once Phase 7 is enabled.</string>
+    <string name="my_status_label">My Status</string>
+    <string name="my_status_sub">Signed in as @%1$s</string>
+
+    <string name="communities_title">Communities &amp; Groups</string>
+    <string name="communities_empty_body">Create moderated group chats with admin roles, member management, and announcements in Phase 6.</string>
+
+    <string name="calls_title">Voice &amp; Video Calls</string>
+    <string name="calls_empty_body">Real-time WebRTC voice and video calls with Firestore signaling will be integrated in Phase 8.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_section_account">Account</string>
+    <string name="settings_section_appearance">Appearance &amp; Language</string>
+    <string name="settings_section_privacy">Privacy &amp; Security</string>
+    <string name="settings_section_about">Information</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_theme">Theme</string>
+    <string name="theme_system">System default</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="lang_english">English</string>
+    <string name="lang_somali">Af-Soomaali</string>
+    <string name="lang_arabic">العربية</string>
+    <string name="privacy_online_status">Show online &amp; last seen</string>
+    <string name="privacy_online_desc">Allow others to see when you were last active</string>
+    <string name="about_title">About MATAAN CHAT</string>
+    <string name="about_version">Version 1.1 • Native Android (Jetpack Compose &amp; Firebase)</string>
+    <string name="delete_account_data">Delete Account Data</string>
+    <string name="delete_account_confirm_title">Delete profile data?</string>
+    <string name="delete_account_confirm_body">This permanently deletes your MATAAN CHAT profile and username reservation from Firestore and signs you out.</string>
+    <string name="btn_cancel">Cancel</string>
+    <string name="btn_delete">Delete</string>
+    <string name="btn_retry">Retry</string>
+    <string name="loading_profile">Loading your profile…</string>
+    <string name="error_loading_profile">Could not load profile</string>
+
+    <!-- Phase 5: Optional Profile Setup & Photo Upload -->
+    <string name="btn_skip_step">Skip for now</string>
+    <string name="btn_upload_photo">Upload photo</string>
+    <string name="btn_remove_photo">Remove photo</string>
+    <string name="uploading_progress">Uploading… %1$d%%</string>
+    <string name="username_optional_hint">Optional — 3–24 lowercase letters, numbers, or underscores</string>
+
+    <!-- Phase 5: Chat List & Discovery -->
+    <string name="search_chats_hint">Search conversations…</string>
+    <string name="new_chat">New chat</string>
+    <string name="find_user_title">Start a conversation</string>
+    <string name="find_user_hint">Enter phone number, @username, or MATAAN ID</string>
+    <string name="btn_search">Search</string>
+    <string name="user_not_found">No MATAAN CHAT user found with that phone number, username, or MATAAN ID.</string>
+    <string name="btn_start_chat">Message</string>
+    <string name="chats_empty_cta">Find someone to chat with</string>
+
+    <!-- Phone Number Registration & Lookup -->
+    <string name="label_phone_number">Phone Number</string>
+    <string name="hint_phone_number">e.g. +252 61 555 1234</string>
+    <string name="phone_rules">Optional — include country code (7–15 digits) so friends can find you by number</string>
+    <string name="phone_invalid">Enter a valid 7–15 digit phone number</string>
+
+    <!-- Phase 5: Chat Screen & Messaging -->
+    <string name="typing_indicator">typing…</string>
+    <string name="message_input_hint">Message</string>
+    <string name="reply_to_label">Replying to %1$s</string>
+    <string name="you_label">You</string>
+    <string name="msg_deleted_placeholder">This message was deleted</string>
+    <string name="action_reply">Reply</string>
+    <string name="action_copy">Copy</string>
+    <string name="action_delete">Delete</string>
+    <string name="copied_message">Message copied</string>
+    <string name="attach_image">Photo</string>
+    <string name="attach_video">Video</string>
+    <string name="attach_document">Document</string>
+    <string name="voice_recording">Recording… %1$s</string>
+    <string name="mic_permission_denied">Microphone permission is required to record voice messages.</string>
+    <string name="open_attachment">Tap to open</string>
+    <string name="play_video">Play video</string>
+</resources>

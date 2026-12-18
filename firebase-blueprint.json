@@ -1,0 +1,168 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated MATAAN CHAT private owner profile and settings.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mataanId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "phoneNumber": { "type": "string" },
+        "email": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "profileCompleted": { "type": "boolean" },
+        "showOnlineStatus": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "mataanId", "displayName", "username",
+        "online", "profileCompleted", "showOnlineStatus", "createdAt", "updatedAt"
+      ]
+    },
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "Non-PII public profile directory for user discovery and real-time presence.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mataanId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "username": { "type": "string" },
+        "bio": { "type": "string" },
+        "photoUrl": { "type": "string" },
+        "online": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "showOnlineStatus": { "type": "boolean" },
+        "discoverable": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "userId", "mataanId", "displayName", "username",
+        "online", "showOnlineStatus", "discoverable", "createdAt", "updatedAt"
+      ]
+    },
+    "UsernameReservation": {
+      "title": "UsernameReservation",
+      "description": "Unique lowercase username reservation.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "username": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "username", "createdAt"]
+    },
+    "MataanIdReservation": {
+      "title": "MataanIdReservation",
+      "description": "Unique MATAAN ID lookup mapping.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "mataanId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "mataanId", "createdAt"]
+    },
+    "PhoneReservation": {
+      "title": "PhoneReservation",
+      "description": "Unique normalized phone number lookup mapping.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "phoneDigits": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "phoneDigits", "createdAt"]
+    },
+    "ChatConversation": {
+      "title": "ChatConversation",
+      "description": "One-to-one private chat conversation metadata.",
+      "type": "object",
+      "properties": {
+        "participantIds": { "type": "array" },
+        "participantNames": { "type": "object" },
+        "participantPhotos": { "type": "object" },
+        "lastMessageText": { "type": "string" },
+        "lastMessageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "VOICE", "NONE"] },
+        "lastMessageSenderId": { "type": "string" },
+        "lastMessageTimestamp": { "type": "string", "format": "date-time" },
+        "unreadCounts": { "type": "object" },
+        "typing": { "type": "object" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "participantIds", "participantNames", "participantPhotos",
+        "lastMessageText", "lastMessageType", "lastMessageSenderId",
+        "unreadCounts", "typing", "createdAt", "updatedAt"
+      ]
+    },
+    "ChatMessage": {
+      "title": "ChatMessage",
+      "description": "Real-time message inside a 1-to-1 conversation.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string" },
+        "participantIds": { "type": "array" },
+        "senderId": { "type": "string" },
+        "messageType": { "type": "string", "enum": ["TEXT", "IMAGE", "VIDEO", "DOCUMENT", "VOICE"] },
+        "text": { "type": "string" },
+        "attachmentUrl": { "type": "string" },
+        "attachmentName": { "type": "string" },
+        "attachmentMimeType": { "type": "string" },
+        "attachmentSizeBytes": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "replyToMessageId": { "type": "string" },
+        "replyToText": { "type": "string" },
+        "replyToSenderId": { "type": "string" },
+        "deliveryState": { "type": "string", "enum": ["SENT", "DELIVERED", "READ"] },
+        "readBy": { "type": "array" },
+        "reactions": { "type": "object" },
+        "deleted": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "chatId", "participantIds", "senderId", "messageType", "text",
+        "deliveryState", "readBy", "reactions", "deleted", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private owner-isolated user profile documents."
+    },
+    "/publicProfiles/{userId}": {
+      "schema": { "$ref": "#/entities/PublicProfile" },
+      "description": "Public non-PII profile and presence documents."
+    },
+    "/usernames/{username}": {
+      "schema": { "$ref": "#/entities/UsernameReservation" },
+      "description": "Unique lowercase username reservation registry."
+    },
+    "/mataanIds/{mataanId}": {
+      "schema": { "$ref": "#/entities/MataanIdReservation" },
+      "description": "Unique MATAAN ID lookup registry."
+    },
+    "/phoneNumbers/{phoneDigits}": {
+      "schema": { "$ref": "#/entities/PhoneReservation" },
+      "description": "Unique normalized phone number lookup registry."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/ChatConversation" },
+      "description": "1-to-1 private conversations keyed by deterministic sorted participant IDs."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ChatMessage" },
+      "description": "Messages belonging to a 1-to-1 private conversation."
+    }
+  }
+}

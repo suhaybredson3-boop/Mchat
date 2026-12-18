@@ -1,0 +1,358 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global safety net: default deny everything
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidUserProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.mataanId is string && data.mataanId.size() >= 4 && data.mataanId.size() <= 32 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.username is string && data.username.size() <= 24 &&
+             data.online is bool &&
+             data.profileCompleted is bool &&
+             data.showOnlineStatus is bool &&
+             (data.username.size() == 0 || data.username.matches('^[a-z0-9_]{3,24}$')) &&
+             (!('phoneNumber' in data) || (data.phoneNumber is string && data.phoneNumber.size() <= 24 && (data.phoneNumber.size() == 0 || data.phoneNumber.matches('^\\+?[0-9]{7,15}$')))) &&
+             (!('email' in data) || (data.email is string && data.email.size() <= 120)) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 160)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+             (!('lastSeen' in data) || (data.lastSeen is timestamp && data.lastSeen <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidPublicProfile(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.mataanId is string && data.mataanId.size() >= 4 && data.mataanId.size() <= 32 &&
+             data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 60 &&
+             data.username is string && data.username.size() <= 24 &&
+             (data.username.size() == 0 || data.username.matches('^[a-z0-9_]{3,24}$')) &&
+             (!('bio' in data) || (data.bio is string && data.bio.size() <= 160)) &&
+             (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 1000)) &&
+             data.online is bool &&
+             data.showOnlineStatus is bool &&
+             data.discoverable is bool &&
+             (!('lastSeen' in data) || (data.lastSeen is timestamp && data.lastSeen <= request.time)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUsernameReservation(data, usernameKey) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.username is string &&
+             data.username == usernameKey &&
+             data.username.matches('^[a-z0-9_]{3,24}$') &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidMataanIdReservation(data, mataanIdKey) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.mataanId is string &&
+             data.mataanId == mataanIdKey &&
+             data.mataanId.matches('^MT-[A-Z0-9]{4,24}$') &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidPhoneReservation(data, phoneKey) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.phoneDigits is string &&
+             data.phoneDigits == phoneKey &&
+             data.phoneDigits.matches('^[0-9]{7,15}$') &&
+             data.createdAt is timestamp && data.createdAt <= request.time;
+    }
+
+    function isValidChat(data, chatId) {
+      return data.participantIds is list &&
+             data.participantIds.size() == 2 &&
+             data.participantIds[0] is string &&
+             data.participantIds[1] is string &&
+             data.participantIds[0] != data.participantIds[1] &&
+             (
+               chatId == (data.participantIds[0] + '_' + data.participantIds[1]) ||
+               chatId == (data.participantIds[1] + '_' + data.participantIds[0])
+             ) &&
+             data.participantNames is map && data.participantNames.size() <= 2 &&
+             data.participantPhotos is map && data.participantPhotos.size() <= 2 &&
+             data.lastMessageText is string && data.lastMessageText.size() <= 500 &&
+             data.lastMessageType in ['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT', 'VOICE', 'NONE'] &&
+             data.lastMessageSenderId is string && data.lastMessageSenderId.size() <= 128 &&
+             (!('lastMessageTimestamp' in data) || (data.lastMessageTimestamp is timestamp && data.lastMessageTimestamp <= request.time)) &&
+             data.unreadCounts is map && data.unreadCounts.size() <= 2 &&
+             data.typing is map && data.typing.size() <= 2 &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidMessage(data, chatId) {
+      return data.chatId is string && data.chatId == chatId &&
+             data.participantIds is list && data.participantIds.size() == 2 &&
+             data.participantIds[0] is string && data.participantIds[1] is string &&
+             data.senderId is string && data.senderId.size() >= 1 && data.senderId.size() <= 128 &&
+             data.senderId in data.participantIds &&
+             data.messageType in ['TEXT', 'IMAGE', 'VIDEO', 'DOCUMENT', 'VOICE'] &&
+             data.text is string && data.text.size() <= 4000 &&
+             data.deliveryState in ['SENT', 'DELIVERED', 'READ'] &&
+             data.readBy is list && data.readBy.size() <= 2 &&
+             (data.readBy.size() == 0 || data.readBy[0] is string) &&
+             data.reactions is map && data.reactions.size() <= 2 &&
+             data.deleted is bool &&
+             (!('attachmentUrl' in data) || (data.attachmentUrl is string && data.attachmentUrl.size() <= 1500)) &&
+             (!('attachmentName' in data) || (data.attachmentName is string && data.attachmentName.size() <= 260)) &&
+             (!('attachmentMimeType' in data) || (data.attachmentMimeType is string && data.attachmentMimeType.size() <= 120)) &&
+             (!('attachmentSizeBytes' in data) || (data.attachmentSizeBytes is int && data.attachmentSizeBytes >= 0 && data.attachmentSizeBytes <= 52428800)) &&
+             (!('durationMs' in data) || (data.durationMs is int && data.durationMs >= 0 && data.durationMs <= 3600000)) &&
+             (!('replyToMessageId' in data) || (data.replyToMessageId is string && data.replyToMessageId.size() <= 128)) &&
+             (!('replyToText' in data) || (data.replyToText is string && data.replyToText.size() <= 300)) &&
+             (!('replyToSenderId' in data) || (data.replyToSenderId is string && data.replyToSenderId.size() <= 128)) &&
+             data.createdAt is timestamp && data.createdAt <= request.time &&
+             data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'mataanId', 'displayName', 'username',
+                         'online', 'profileCompleted', 'showOnlineStatus',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'mataanId', 'displayName', 'username',
+                         'phoneNumber', 'email', 'bio', 'photoUrl', 'online', 'lastSeen',
+                         'profileCompleted', 'showOnlineStatus', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidUserProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidUserProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().mataanId == existing().mataanId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'username', 'phoneNumber', 'bio', 'photoUrl',
+                           'profileCompleted', 'showOnlineStatus', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'online', 'lastSeen', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /publicProfiles/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) &&
+                    (existing().discoverable == true || request.auth.uid == userId);
+      allow list: if isSignedIn() && resource.data.discoverable == true;
+
+      allow create: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'mataanId', 'displayName', 'username',
+                         'online', 'showOnlineStatus', 'discoverable',
+                         'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'mataanId', 'displayName', 'username',
+                         'bio', 'photoUrl', 'online', 'lastSeen',
+                         'showOnlineStatus', 'discoverable', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidPublicProfile(incoming());
+
+      allow update: if isSignedIn() &&
+                       isValidId(userId) &&
+                       request.auth.uid == userId &&
+                       isValidPublicProfile(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().mataanId == existing().mataanId &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'displayName', 'username', 'bio', 'photoUrl',
+                           'showOnlineStatus', 'discoverable', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'online', 'lastSeen', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isSignedIn() && isValidId(userId) && request.auth.uid == userId;
+    }
+
+    match /usernames/{username} {
+      allow get: if isSignedIn() && isValidId(username);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(username) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'username', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'username', 'createdAt']) &&
+                       isValidUsernameReservation(incoming(), username);
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(username) && existing().userId == request.auth.uid;
+    }
+
+    match /mataanIds/{mataanId} {
+      allow get: if isSignedIn() && isValidId(mataanId);
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       isValidId(mataanId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'mataanId', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'mataanId', 'createdAt']) &&
+                       isValidMataanIdReservation(incoming(), mataanId);
+
+      allow update: if false;
+      allow delete: if isSignedIn() && isValidId(mataanId) && existing().userId == request.auth.uid;
+    }
+
+    match /phoneNumbers/{phoneDigits} {
+      allow get: if isSignedIn() && phoneDigits.matches('^[0-9]{7,15}$');
+      allow list: if false;
+
+      allow create: if isSignedIn() &&
+                       phoneDigits.matches('^[0-9]{7,15}$') &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll(['userId', 'phoneDigits', 'createdAt']) &&
+                       incoming().keys().hasOnly(['userId', 'phoneDigits', 'createdAt']) &&
+                       isValidPhoneReservation(incoming(), phoneDigits);
+
+      allow update: if false;
+      allow delete: if isSignedIn() && phoneDigits.matches('^[0-9]{7,15}$') && existing().userId == request.auth.uid;
+    }
+
+    match /chats/{chatId} {
+      allow get: if isSignedIn() && isValidId(chatId) && request.auth.uid in existing().participantIds;
+      allow list: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+
+      allow create: if isSignedIn() &&
+                       isValidId(chatId) &&
+                       request.auth.uid in incoming().participantIds &&
+                       incoming().keys().hasAll([
+                         'participantIds', 'participantNames', 'participantPhotos',
+                         'lastMessageText', 'lastMessageType', 'lastMessageSenderId',
+                         'unreadCounts', 'typing', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'participantIds', 'participantNames', 'participantPhotos',
+                         'lastMessageText', 'lastMessageType', 'lastMessageSenderId',
+                         'lastMessageTimestamp', 'unreadCounts', 'typing', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidChat(incoming(), chatId);
+
+      allow update: if isSignedIn() &&
+                       isValidId(chatId) &&
+                       request.auth.uid in existing().participantIds &&
+                       isValidChat(incoming(), chatId) &&
+                       incoming().participantIds == existing().participantIds &&
+                       incoming().createdAt == existing().createdAt &&
+                       (
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'lastMessageText', 'lastMessageType', 'lastMessageSenderId',
+                           'lastMessageTimestamp', 'unreadCounts', 'typing',
+                           'participantNames', 'participantPhotos', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'unreadCounts', 'updatedAt'
+                         ]) ||
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'typing', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if false;
+
+      match /messages/{messageId} {
+        allow get: if isSignedIn() && isValidId(chatId) && isValidId(messageId) &&
+                      request.auth.uid in existing().participantIds;
+        allow list: if isSignedIn() && request.auth.uid in resource.data.participantIds;
+
+        allow create: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         incoming().senderId == request.auth.uid &&
+                         request.auth.uid in incoming().participantIds &&
+                         incoming().keys().hasAll([
+                           'chatId', 'participantIds', 'senderId', 'messageType', 'text',
+                           'deliveryState', 'readBy', 'reactions', 'deleted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         incoming().keys().hasOnly([
+                           'chatId', 'participantIds', 'senderId', 'messageType', 'text',
+                           'attachmentUrl', 'attachmentName', 'attachmentMimeType',
+                           'attachmentSizeBytes', 'durationMs', 'replyToMessageId',
+                           'replyToText', 'replyToSenderId', 'deliveryState', 'readBy',
+                           'reactions', 'deleted', 'createdAt', 'updatedAt'
+                         ]) &&
+                         isValidMessage(incoming(), chatId) &&
+                         exists(/databases/$(database)/documents/chats/$(chatId)) &&
+                         request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds &&
+                         incoming().participantIds == get(/databases/$(database)/documents/chats/$(chatId)).data.participantIds;
+
+        allow update: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         request.auth.uid in existing().participantIds &&
+                         isValidMessage(incoming(), chatId) &&
+                         incoming().chatId == existing().chatId &&
+                         incoming().senderId == existing().senderId &&
+                         incoming().participantIds == existing().participantIds &&
+                         incoming().createdAt == existing().createdAt &&
+                         (
+                           (
+                             existing().senderId == request.auth.uid &&
+                             incoming().deleted == true &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'deleted', 'text', 'attachmentUrl', 'attachmentName', 'updatedAt'
+                             ])
+                           ) ||
+                           (
+                             existing().senderId != request.auth.uid &&
+                             incoming().diff(existing()).affectedKeys().hasOnly([
+                               'deliveryState', 'readBy', 'updatedAt'
+                             ])
+                           ) ||
+                           incoming().diff(existing()).affectedKeys().hasOnly([
+                             'reactions', 'updatedAt'
+                           ])
+                         );
+
+        allow delete: if isSignedIn() &&
+                         isValidId(chatId) &&
+                         isValidId(messageId) &&
+                         existing().senderId == request.auth.uid;
+      }
+    }
+  }
+}
