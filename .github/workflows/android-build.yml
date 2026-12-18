@@ -34,7 +34,7 @@ jobs:
           mkdir -p app/src/main/res/values app/src/main/res/xml
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi
-          mkdir -p app/src/main/assets/fonts
+          mkdir -p app/src/main/assets/fonts gradle
           for source in ./*.kt; do
             case "$source" in *Test.kt) continue ;; esac
             cp "$source" app/src/main/java/com/example/
