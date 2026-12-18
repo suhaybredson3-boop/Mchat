@@ -34,7 +34,7 @@ jobs:
           mkdir -p app/src/main/res/values app/src/main/res/xml
           mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/mipmap-mdpi
           mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi
-          mkdir -p app/src/main/assets/fonts gradle
+          mkdir -p app/src/main/assets/fonts gradle gradle/wrapper
           for source in ./*.kt; do
             case "$source" in *Test.kt) continue ;; esac
             cp "$source" app/src/main/java/com/example/
@@ -50,6 +50,8 @@ jobs:
           cp mataan_launcher_icon_1797601601298.jpg app/src/main/res/drawable-nodpi/
           cp ./*.ttf app/src/main/assets/fonts/
           cp libs.versions.toml gradle/libs.versions.toml
+          cp gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
+          cp gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
           keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           chmod +x gradlew
 
