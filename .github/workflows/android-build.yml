@@ -1,0 +1,60 @@
+name: Android debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Stage flat AI Studio export into Android app module
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p app/src/main/java/com/example
+          mkdir -p app/src/main/res/values app/src/main/res/xml
+          mkdir -p app/src/main/res/mipmap-anydpi-v26 app/src/main/res/mipmap-mdpi
+          mkdir -p app/src/main/res/drawable app/src/main/res/drawable-nodpi
+          mkdir -p app/src/main/assets/fonts
+          cp ./*.kt app/src/main/java/com/example/
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp google-services.json app/google-services.json
+          cp proguard-rules.pro app/proguard-rules.pro
+          cp colors.xml strings.xml themes.xml firebase_applet_config.xml app/src/main/res/values/
+          cp backup_rules.xml data_extraction_rules.xml app/src/main/res/xml/
+          cp ic_launcher.xml ic_launcher_round.xml app/src/main/res/mipmap-anydpi-v26/
+          cp ic_launcher_foreground.xml ic_launcher_background.xml app/src/main/res/drawable/
+          cp ic_launcher.png ic_launcher_round.png app/src/main/res/mipmap-mdpi/
+          cp mataan_launcher_icon_1797601601298.jpg app/src/main/res/drawable-nodpi/
+          cp ./*.ttf app/src/main/assets/fonts/
+          cp libs.versions.toml gradle/libs.versions.toml
+          keytool -genkeypair -v -keystore debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          chmod +x gradlew
+
+      - name: Build debug APK
+        run: ./gradlew --no-daemon :app:assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: mataan-chat-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
