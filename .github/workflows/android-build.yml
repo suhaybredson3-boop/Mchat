@@ -48,7 +48,10 @@ jobs:
           cp ic_launcher_foreground.xml ic_launcher_background.xml app/src/main/res/drawable/
           cp ic_launcher.png ic_launcher_round.png app/src/main/res/mipmap-mdpi/
           cp mataan_launcher_icon_1797601601298.jpg app/src/main/res/drawable-nodpi/
+          mkdir -p app/src/main/res/font
+          cp ./*.ttf app/src/main/res/font/
           cp ./*.ttf app/src/main/assets/fonts/
+          cp empty_chats_art_1797601601921.* app/src/main/res/drawable-nodpi/
           cp libs.versions.toml gradle/libs.versions.toml
           cp gradle-wrapper.jar gradle/wrapper/gradle-wrapper.jar
           cp gradle-wrapper.properties gradle/wrapper/gradle-wrapper.properties
